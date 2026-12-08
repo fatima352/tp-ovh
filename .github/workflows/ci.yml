@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t tp-ovh .
+
+      - name: Lancer le conteneur
+        run: docker run -d --name api -p 8000:8000 tp-ovh
+
+      - name: Tester /health
+        run: |
+          sleep 5
+          curl --fail http://localhost:8000/health
+
+      - name: Afficher les logs si échec
+        if: failure()
+        run: docker logs api
